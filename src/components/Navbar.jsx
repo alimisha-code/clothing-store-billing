@@ -1,5 +1,5 @@
 import React from 'react';
-import { ShoppingBag, History, Settings, Sun, Moon, Package, Store } from 'lucide-react';
+import { ShoppingBag, History, Settings, Sun, Moon, Package, Store, LogOut, UserCheck } from 'lucide-react';
 
 export default function Navbar({
   activeTab,
@@ -8,7 +8,9 @@ export default function Navbar({
   onOpenProductMaster,
   shopSettings,
   theme,
-  toggleTheme
+  toggleTheme,
+  currentUser,
+  onLogout
 }) {
   return (
     <nav className="navbar no-print">
@@ -68,6 +70,36 @@ export default function Navbar({
         >
           {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
         </button>
+
+        {/* User Badge & Logout */}
+        {currentUser && (
+          <div style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.5rem',
+            marginLeft: '0.5rem',
+            paddingLeft: '0.75rem',
+            borderLeft: '1px solid var(--border-color)'
+          }}>
+            <div style={{ textAlign: 'right' }}>
+              <div style={{ fontSize: '0.8rem', fontWeight: '700', color: 'var(--text-primary)' }}>
+                {currentUser.name}
+              </div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--accent-primary)', fontWeight: '600' }}>
+                {currentUser.role}
+              </div>
+            </div>
+
+            <button
+              className="btn-icon"
+              onClick={onLogout}
+              title="Logout from POS"
+              style={{ color: 'var(--danger)', borderColor: 'var(--border-color)' }}
+            >
+              <LogOut size={18} />
+            </button>
+          </div>
+        )}
       </div>
     </nav>
   );

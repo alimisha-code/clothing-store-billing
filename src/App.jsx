@@ -6,6 +6,7 @@ import PrintModal from './components/PrintModal';
 import SettingsModal from './components/SettingsModal';
 import ProductMasterModal from './components/ProductMasterModal';
 import SalesHistory from './components/SalesHistory';
+import LoginScreen from './components/LoginScreen';
 import {
   getShopSettings,
   saveShopSettings,
@@ -25,6 +26,16 @@ export default function App() {
   const [products, setProducts] = useState(getProducts);
   const [transactions, setTransactions] = useState(getSalesTransactions);
   const [theme, setTheme] = useState('dark');
+
+  // Auth State
+  const [currentUser, setCurrentUser] = useState(() => {
+    try {
+      const saved = sessionStorage.getItem('cs_logged_user');
+      return saved ? JSON.parse(saved) : null;
+    } catch (e) {
+      return null;
+    }
+  });
 
   // Cart State
   const [cartItems, setCartItems] = useState([]);
@@ -47,6 +58,16 @@ export default function App() {
 
   const toggleTheme = () => {
     setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+  };
+
+  const handleLogin = (user) => {
+    setCurrentUser(user);
+    sessionStorage.setItem('cs_logged_user', JSON.stringify(user));
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    sessionStorage.removeItem('cs_logged_user');
   };
 
   // Add Product to Cart
@@ -170,6 +191,7 @@ export default function App() {
       roundOff,
       grandTotal,
       paymentMode,
+      billerName: currentUser?.name || 'Cashier',
       headerInfo: {
         shopName: shopSettings.shopName,
         phone: shopSettings.phone,
@@ -198,6 +220,11 @@ export default function App() {
     saveShopSettings(newSettings);
   };
 
+  // Render Login Screen if not authenticated
+  if (!currentUser) {
+    return <LoginScreen onLogin={handleLogin} shopSettings={shopSettings} />;
+  }
+
   return (
     <div className="app-container">
       <Navbar
@@ -208,6 +235,8 @@ export default function App() {
         shopSettings={shopSettings}
         theme={theme}
         toggleTheme={toggleTheme}
+        currentUser={currentUser}
+        onLogout={handleLogout}
       />
 
       {activeTab === 'pos' ? (
